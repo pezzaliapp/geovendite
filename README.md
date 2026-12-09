@@ -46,3 +46,6 @@ I dati restano nel browser. La georeferenziazione usa OpenStreetMap/Nominatim so
 ## v19
 - Mappa: se il file clienti non ha indirizzi (es. rubrica contatti), la provincia viene ricavata dalla zona del file vendite e ogni cliente compare sulla mappa in posizione provinciale provvisoria, leggermente distanziato dagli altri.
 - Corretto il messaggio di stato dopo l'importazione (prima restava fermo su "Carica i tre Excel e importa").
+
+## v20
+- I clienti con saldo negativo o a zero (più storni V2 che vendite) non vengono più nascosti: le loro righe entrano in totali, mappa, classifica e righe analizzate.
