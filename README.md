@@ -42,3 +42,7 @@ I dati restano nel browser. La georeferenziazione usa OpenStreetMap/Nominatim so
 
 ## v18
 - Vendite: le righe con Causale Magazzino **V2** (storno) vengono conteggiate in negativo su prezzo netto di vendita, importo consegnato e quantità consegnata, così venduto, pezzi e andamenti mensili risultano al netto dei resi.
+
+## v19
+- Mappa: se il file clienti non ha indirizzi (es. rubrica contatti), la provincia viene ricavata dalla zona del file vendite e ogni cliente compare sulla mappa in posizione provinciale provvisoria, leggermente distanziato dagli altri.
+- Corretto il messaggio di stato dopo l'importazione (prima restava fermo su "Carica i tre Excel e importa").
