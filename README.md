@@ -38,3 +38,7 @@ I dati restano nel browser. La georeferenziazione usa OpenStreetMap/Nominatim so
 ## v16
 - Corretto confronto mese su mese: venduto + ordinato, solo venduto, solo ordinato e trasporti.
 - Aggiunta riga Totale anno nella comparazione.
+
+
+## v18
+- Vendite: le righe con Causale Magazzino **V2** (storno) vengono conteggiate in negativo su prezzo netto di vendita, importo consegnato e quantità consegnata, così venduto, pezzi e andamenti mensili risultano al netto dei resi.

@@ -26,7 +26,7 @@ label{display:block;color:var(--mut);font-weight:700;margin-bottom:8px} input,se
 </style>
 </head>
 <body>
-<header><div><h1>GeoVendite <span class="ver">PWA commerciale v17 (fix filtro macchina)</span></h1><div class="sub">Import Excel locale: clienti, vendite, ordini, agenti multipli, trasporti, incidenza e comparazione mese su mese per venduto, ordinato, totale e trasporti.</div></div><button class="danger" style="max-width:150px" onclick="clearAll()">Svuota dati</button></header>
+<header><div><h1>GeoVendite <span class="ver">PWA commerciale v18 (storni V2 in negativo)</span></h1><div class="sub">Import Excel locale: clienti, vendite, ordini, agenti multipli, trasporti, incidenza e comparazione mese su mese per venduto, ordinato, totale e trasporti.</div></div><button class="danger" style="max-width:150px" onclick="clearAll()">Svuota dati</button></header>
 <div class="wrap">
   <div class="card grid files">
     <div><label>Ordini Excel</label><input type="file" id="ordiniFile" accept=".xlsx,.xls" /></div>
@@ -111,7 +111,10 @@ let map=null, layer=null;
 if(window.L){ map=L.map('map').setView([42.7,12.6],6); layer=L.layerGroup().addTo(map); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map); }
 else { document.getElementById('map').innerHTML='<div class="note" style="padding:20px">Mappa non disponibile: la libreria Leaflet non è stata caricata (CDN bloccato o offline). Tutte le altre funzioni restano attive.</div>'; }
 async function readXlsx(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=e=>{try{const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];res(XLSX.utils.sheet_to_json(ws,{defval:''}))}catch(err){rej(err)}};fr.onerror=rej;fr.readAsArrayBuffer(file)})}
-async function importa(){try{setStatus('Importazione in corso...'); const fo=ordiniFile.files[0],fv=venditeFile.files[0],fc=clientiFile.files[0]; if(!fo||!fv||!fc) return alert('Seleziona tutti e tre i file Excel.'); ordini=await readXlsx(fo); vendite=await readXlsx(fv); clienti=await readXlsx(fc); build(); populateFilters(); render(); setStatus('Importazione completata. Clienti unici: '+dataset.length+'.')}catch(e){console.error(e);setStatus('Errore importazione: '+e.message,true)}}
+// Causale magazzino V2 = storno/reso: prezzo netto, importo e quantità consegnati diventano negativi.
+function isStorno(r){ return up(first(r,['CAUSALE MAGAZZINO']))==='V2'; }
+function applyStorni(rows){ let n=0; for(const r of rows){ if(!isStorno(r)) continue; n++; for(const f of ['PZ NETTO VENDITA','IMPORTO CONSEGNATO','QTA CONSEGNATA']){ if(r[f]!==undefined && r[f]!=='') r[f]=-Math.abs(num(r[f])); } } return n; }
+async function importa(){try{setStatus('Importazione in corso...'); const fo=ordiniFile.files[0],fv=venditeFile.files[0],fc=clientiFile.files[0]; if(!fo||!fv||!fc) return alert('Seleziona tutti e tre i file Excel.'); ordini=await readXlsx(fo); vendite=await readXlsx(fv); const nStorni=applyStorni(vendite); clienti=await readXlsx(fc); build(); populateFilters(); render(); setStatus('Importazione completata. Clienti unici: '+dataset.length+'. Righe di storno V2 conteggiate in negativo: '+nStorni+'.')}catch(e){console.error(e);setStatus('Errore importazione: '+e.message,true)}}
 function ensure(mapc,k,base={}){ if(!mapc.has(k)) mapc.set(k,{codice:k,nome:'',indirizzo:'',citta:'',cap:'',provincia:'',regione:'',agente:'',years:{},total:newMetric(),...base}); return mapc.get(k); }
 function build(){
  const mapc=new Map(); const agentByCode={};
